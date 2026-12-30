@@ -98,12 +98,13 @@ function draw(){
   h=`<div class="box"><b>Add recipe</b><p><input id="rn" placeholder="Recipe name" aria-label="Recipe name" value="${esc(form.n)}"> <select id="rc" aria-label="Category">${SL.map(c=>`<option value="${c}" ${form.c==c?'selected':''}>${LB(c)}</option>`).join('')}</select></p><p><select id="ig" aria-label="Ingredient">${Object.keys(F).sort().map(n=>`<option value="${esc(n)}">${esc(n)} (${F[n][2]})</option>`).join('')}</select></p><nav><input id="iq" type="number" min="0" placeholder="Quantity" aria-label="Quantity" style="width:8rem"><button data-add>Add ingredient</button></nav><ul>${form.ing.map((x,i)=>`<li>${esc(x[0])} ${x[1]} ${x[2]} <button data-rm="${i}">Remove</button></li>`).join('')}</ul><p><b>${k} kcal</b>, ${pr} g protein per serving</p><p><textarea id="rs" rows="3" placeholder="Steps for the cook" aria-label="Steps" style="width:100%;box-sizing:border-box;font:inherit">${esc(form.st)}</textarea></p><button data-save>Save recipe</button> <span role="status">${esc(msg)}</span></div>
   <details class="box"><summary>Ingredient not in the list?</summary><p class="mute">Enter values per 100 g from the packet.</p><p><input id="fn" placeholder="Name" aria-label="Ingredient name"></p><nav><input id="fk" type="number" min="0" placeholder="kcal" aria-label="kcal per 100 g" style="width:7rem"><input id="fp" type="number" min="0" placeholder="Protein g" aria-label="Protein per 100 g" style="width:7rem"><button data-food>Add to list</button></nav></details>
   <div class="box"><b>Your recipes</b><nav><input id="mq" type="search" placeholder="Search name or ingredient" aria-label="Search your recipes" value="${esc(mq)}" style="flex:1"><select id="mc" aria-label="Category" style="width:auto"><option value="">All categories</option>${SL.filter(c=>M.some(m=>m[1]==c)).map(c=>`<option value="${c}" ${mc==c?'selected':''}>${LB(c)}</option>`).join('')}</select></nav><ul>${M.map((m,i)=>`<li class="mr" data-c2="${m[1]}" data-x="${esc((m[0]+' '+m[4].map(x=>x[0]).join(' ')).toLowerCase())}">${esc(m[0])} <span class="mute">${LB(m[1])}, ${m[2]} kcal</span> <button data-del="${esc(m[0])}">${del==m[0]?'Tap again to delete':'Delete'}</button></li>`).join('')}</ul><p id="mnone" class="mute" hidden>No recipes match.</p></div>`;
+  h+=`<div class="box"><b>Move to another device</b><p class="mute">Export here, copy the code, send it to yourself, then paste it on the other device and tap Import.</p><textarea id="bk" rows="4" aria-label="Backup code" style="width:100%;box-sizing:border-box">${esc(bk)}</textarea><nav><button data-exp>Export</button><button data-imp>${sure?'Tap again to replace this device’s data':'Import'}</button></nav><span role="status">${esc(note)}</span></div>`;
  }
  view.innerHTML=h;
  if(tab==2)find_();
  if(tab==3)mfind();
 }
-let mq='',mc='';
+let mq='',mc='',bk='',note='',sure=false;
 function mfind(){if(mc&&!M.some(m=>m[1]==mc)){mc='';document.getElementById('mc').value=''}let n=0;document.querySelectorAll('.mr').forEach(e=>{e.hidden=!(e.dataset.x.includes(mq.toLowerCase())&&(!mc||e.dataset.c2==mc));n+=!e.hidden});mnone.hidden=n>0}
 document.addEventListener('input',e=>{if(e.target.id=='mq'){mq=e.target.value;mfind()}});
 document.addEventListener('change',e=>{if(e.target.id=='mc'){mc=e.target.value;mfind()}});
@@ -129,6 +130,8 @@ document.addEventListener('change',e=>{if(e.target.id=='ig')pick=e.target.value}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.c)cat=d.c;
  if('add'in d){const sel=document.getElementById('ig'),n=pick&&F[pick]?pick:sel.value,x=+val('iq');if(x>0){form.ing.push([n,x,F[n][2]]);msg=''}else msg='Enter a quantity.'}
+ if('exp'in d){bk=JSON.stringify({...S,recipes:M});sure=false;note='Select all of the code and copy it.';navigator.clipboard?.writeText(bk).then(()=>{note='Copied.';draw()}).catch(()=>{})}
+ if('imp'in d){bk=val('bk');try{const n=JSON.parse(bk);if(!n.plan||!Array.isArray(n.recipes)||!n.recipes.every(m=>typeof m[0]=='string'&&SL.includes(m[1])&&Array.isArray(m[4])))throw 0;if(sure){localStorage.setItem('menu2',JSON.stringify(n));location.reload();return}sure=true;note=''}catch(e){sure=false;note='Could not import. Paste the whole code.'}}
  if(d.rm)form.ing.splice(+d.rm,1);
  if('food'in d){const n=val('fn'),k=val('fk'),p=val('fp');if(n&&k!==''&&p!==''&&!F[n]){F[n]=[+k,+p,'g'];(S.food=S.food||{})[n]=F[n];pick=n;msg=n+' added.';save()}else msg='Fill all three, with a new name.'}
  if('save'in d){const n=form.n.trim();if(!n||!form.ing.length)msg='Add a name and at least one ingredient.';else if(find(n))msg='That name already exists.';else{const m=[n,form.c,0,0,form.ing,form.st.trim()];recalc(m);M.push(m);keep();form={n:'',c:form.c,st:'',ing:[]};msg='Saved.'}}
