@@ -109,10 +109,12 @@ document.addEventListener('input',e=>{if(e.target.id=='mq'){mq=e.target.value;mf
 document.addEventListener('change',e=>{if(e.target.id=='mc'){mc=e.target.value;mfind()}});
 function find_(){let n=0;document.querySelectorAll('.r').forEach(e=>{e.hidden=!e.dataset.x.includes(q.toLowerCase());n+=!e.hidden});none.hidden=n>0}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(!(d.w||d.t||d.d||'copy'in d))return;
  if(d.w)w=+d.w;if(d.t)tab=+d.t;if(d.d)day=+d.d;
  if('copy'in d){day=+d.copy;const p=week();SL.forEach(s=>{for(let i=0;i<7;i++)p[i+s]=p[day+s]});save()}
  draw()});
 document.addEventListener('change',e=>{const t=e.target;
+ if(!(t.dataset.s||t.dataset.g||t.id=='pp'))return;
  if(t.dataset.s)week()[t.dataset.i+t.dataset.s]=t.value;
  else if(t.dataset.g)(S.got[key()]=S.got[key()]||{})[t.dataset.g]=t.checked;
  else if(t.id=='pp')S.people=Math.max(1,Math.min(20,+t.value||1));
