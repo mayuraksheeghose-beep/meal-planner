@@ -26,6 +26,13 @@ ul{list-style:none;padding:0}
 aside{font-size:.9rem}
 @media(min-width:800px){.wrap{grid-template-columns:1fr 280px;align-items:start}aside{position:sticky;top:8px;max-height:90vh;overflow:auto}}
 .mr[hidden]{display:none}
+.bad{color:#d32f2f;font-weight:700}button.bad{border-color:#d32f2f}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:.85rem}.chip button{padding:0 8px}
+input,textarea{max-width:100%;box-sizing:border-box;font:inherit}textarea{width:100%}
+main{padding:16px 20px}nav{align-items:center}nav select{width:auto;flex:1}a.go{display:block;text-align:center;border:1px solid var(--acc);border-radius:8px;padding:8px;color:var(--acc);text-decoration:none;font-weight:600}
+.cal{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;align-items:stretch}.cal .box{display:flex;flex-direction:column;gap:6px}.cal .box>br{display:none}.cal .box>b{background:var(--acc);color:var(--on);margin:-12px -12px 4px;padding:8px 12px;border-radius:11px 11px 0 0}
+.cal .slot{border-top:1px solid var(--line);padding-top:6px;margin:0}.cal .slot>.mute{display:block;color:var(--acc);font-weight:700;margin-bottom:4px}.chip{background:var(--bg);border-radius:6px;padding:4px 8px;margin-bottom:4px;font-size:.9rem}.cal select{width:100%}.cal .box nav{margin:auto 0 0;flex-direction:column;align-items:stretch}.cal .box nav select{flex:none}
+aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}li{border-bottom:1px solid var(--line);padding:2px 0}
 </style></head><body><main>
 <h1>Ghar ka Menu</h1>
 <div id="range" class="mute"></div>
@@ -34,110 +41,114 @@ aside{font-size:.9rem}
 <div id="view"></div>
 </main>
 <script>
-const SL=['Breakfast','Salad','Lunch','Snack','Fruits','Dinner'];
-const LB=c=>c=='Snack'?'Evening Snacks':c;
+const SL=['Breakfast','Mid-morning snack','Lunch','Evening snack','Dinner'];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-// [name, slot, kcal per serving, protein g, [ingredient, qty, unit] per serving, steps]
-const M=[
-['Egg bhurji with toast','Breakfast',408,23,[['Eggs',3,'pcs'],['White bread',1,'slice'],['Milk',100,'ml'],['Olive oil',8,'g'],['Onion',40,'g'],['Tomato',50,'g']],'Fry onion and tomato in the oil with turmeric and chilli. Add beaten eggs and scramble. Serve with toast and a glass of milk.'],
-['Masala omelette with toast','Breakfast',408,23,[['Eggs',3,'pcs'],['White bread',1,'slice'],['Milk',100,'ml'],['Olive oil',8,'g'],['Onion',40,'g'],['Tomato',50,'g']],'Beat eggs with chopped onion, tomato, chilli, salt and coriander. Cook in the oil, both sides. Serve with toast and milk.'],
-['Rajma chawal with vegetables','Lunch',488,20,[['Rice',50,'g'],['Rajma',30,'g'],['Mixed frozen vegetables',200,'g'],['Olive oil',10,'g'],['Onion',40,'g'],['Tomato',50,'g']],'Soak rajma overnight and pressure cook. Cook onion, tomato and masala in half the oil, add rajma and simmer. Cook rice. Stir-fry vegetables in the rest of the oil.'],
-['Rajma vegetable pulao','Lunch',488,20,[['Rice',50,'g'],['Rajma',30,'g'],['Mixed frozen vegetables',200,'g'],['Olive oil',10,'g'],['Onion',40,'g'],['Tomato',50,'g']],'Soak rajma overnight and boil until soft. Fry jeera, onion, tomato and masala in the oil. Add vegetables, rajma, rice and water. Cook 2 whistles.'],
-['Yogurt berry bowl and whey shake','Snack',391,41,[['Whey protein',1,'scoop'],['Almonds',25,'g'],['Greek yogurt, plain nonfat',100,'g'],['Blueberries',100,'g']],'Top yogurt with blueberries and chopped almonds. Shake whey with water.'],
-['Berry whey smoothie with almonds','Snack',391,41,[['Whey protein',1,'scoop'],['Almonds',25,'g'],['Greek yogurt, plain nonfat',100,'g'],['Blueberries',100,'g']],'Blend whey, yogurt, blueberries and water. Serve almonds on the side.'],
-['Chicken curry and roti','Dinner',528,57,[['Chicken breast',200,'g'],['Atta',50,'g'],['Olive oil',10,'g'],['Onion',40,'g'],['Tomato',50,'g']],'Cook onion, ginger, garlic, tomato and masala in the oil. Add chicken and a little water, cover 20 min. Serve with 2 rotis.'],
-['Tawa chicken tikka and roti','Dinner',528,57,[['Chicken breast',200,'g'],['Atta',50,'g'],['Olive oil',10,'g'],['Onion',40,'g'],['Tomato',50,'g']],'Coat chicken in ginger-garlic, lemon, chilli, garam masala and salt for 30 min. Cook on tawa in the oil until done through. Serve with rotis, onion and tomato.']];
-// per 100 g or ml, or per 1 pc/slice/scoop: [kcal, protein, unit]
-const F={'Eggs':[69,6,'pcs'],'White bread':[66,2,'slice'],'Whey protein':[130,25,'scoop']};
-'Milk:63:3:ml,Olive oil:900:0,Ghee:900:0,Rice:357:14.8,Atta:364:10,Rajma:333:24,Toor dal:343:22,Moong dal:347:24,Chana dal:360:19,Roasted chana:369:20,Moong sprouts:30:3,Oats:389:17,Poha:350:6.5,Mixed frozen vegetables:60:2.85,Onion:40:1.1,Tomato:18:0.9,Cucumber:15:0.7,Carrot:41:0.9,Spinach:23:2.9,Bottle gourd (lauki):14:0.6,Chicken breast:128:26,Paneer:296:18,Curd:61:3.5,Greek yogurt, plain nonfat:59:10.2,Almonds:579:21,Peanuts:567:26,Blueberries:57:0.7,Apple:52:0.3,Banana:89:1.1,Papaya:43:0.5,Guava:68:2.6,Orange:47:0.9'.replace('Greek yogurt, plain','Greek yogurt; plain').split(',').forEach(x=>{const [n,k,pr,u]=x.split(':');F[n.replace(';',',')]=[+k,+pr,u||'g']});
-const calc=ing=>{let k=0,p=0;ing.forEach(([n,q])=>{const f=F[n];if(f){const r=f[2]=='g'||f[2]=='ml'?q/100:q;k+=f[0]*r;p+=f[1]*r}});return[Math.round(k),Math.round(p)]};
-[['Kachumber salad','Salad',[['Cucumber',80,'g'],['Onion',30,'g'],['Tomato',50,'g']],'Chop finely. Add lemon, salt and chaat masala.'],
-['Sprouts salad','Salad',[['Moong sprouts',80,'g'],['Cucumber',50,'g'],['Carrot',30,'g']],'Steam sprouts 5 min. Mix with chopped vegetables and lemon.'],
-['Paneer cucumber salad','Salad',[['Paneer',40,'g'],['Cucumber',80,'g'],['Tomato',40,'g']],'Cube everything, add black pepper, lemon and salt.'],
-['Apple','Fruits',[['Apple',150,'g']],'Wash and slice.'],['Banana','Fruits',[['Banana',100,'g']],'Peel and serve.'],
-['Papaya bowl','Fruits',[['Papaya',150,'g']],'Peel, deseed and cube.'],['Guava','Fruits',[['Guava',120,'g']],'Wash, slice and add a pinch of salt.']
-].forEach(([n,c,i,st])=>M.push([n,c,0,0,i,st]));
-let S={plan:{},people:3,got:{}},w=1,tab=0,day=new Date().getDay();
+// name:kcal:protein:carbs:fat:unit (per 100 g/ml, or per piece)
+const F={};
+'Eggs:69:6:0:5:pcs|White bread:66:2:12:0.8:slice|Whey protein:130:25:3:2:scoop|Milk:63:3:5:3.4:ml|Olive oil:900:0:0:100|Ghee:900:0:0:100|Rice:357:14.8:75:1|Atta:364:10:73.6:1|Rajma:333:24:60:0.7|Toor dal:343:22:63:1.5|Moong dal:347:24:60:1.2|Chana dal:360:19:61:5|Roasted chana:369:20:58:6|Moong sprouts:30:3:6:0.2|Oats:389:17:66:7|Poha:350:6.5:77:1|Mixed frozen vegetables:60:2.85:13.1:0.15|Onion:40:1.1:9:0.1|Tomato:18:0.9:3.9:0.2|Cucumber:15:0.7:3.6:0.1|Carrot:41:0.9:10:0.2|Spinach:23:2.9:3.6:0.4|Bottle gourd (lauki):14:0.6:3.4:0|Chicken breast:128:26:0:2|Paneer:296:18:4:23|Curd:61:3.5:4.7:3.3|Greek yogurt, plain nonfat:59:10.2:3.6:0.4|Almonds:579:21:22:50|Peanuts:567:26:16:49|Blueberries:57:0.7:14.5:0.3|Apple:52:0.3:14:0.2|Banana:89:1.1:23:0.3|Papaya:43:0.5:11:0.3|Guava:68:2.6:14:1|Orange:47:0.9:12:0.1'.split('|').forEach(x=>{const [n,k,p,c,f,u]=x.split(':');F[n]=[+k,+p,u||'g',+c,+f]});
+const R=(n,i,st)=>[n,'',0,0,i.split(';').map(x=>{const [a,q]=x.split('=');return[a,+q,F[a][2]]}),st];
+const egg='Eggs=3;White bread=1;Milk=100;Olive oil=8;Onion=40;Tomato=50',raj='Rice=50;Rajma=30;Mixed frozen vegetables=200;Olive oil=10;Onion=40;Tomato=50',snk='Whey protein=1;Almonds=25;Greek yogurt, plain nonfat=100;Blueberries=100',chk='Chicken breast=200;Atta=50;Olive oil=10;Onion=40;Tomato=50';
+let M=[R('Egg bhurji with toast',egg,'Fry onion and tomato in the oil with spices. Add beaten eggs and scramble. Serve with toast and milk.'),
+R('Masala omelette with toast',egg,'Beat eggs with onion, tomato, chilli and salt. Cook both sides. Serve with toast and milk.'),
+R('Rajma chawal with vegetables',raj,'Soak rajma overnight and pressure cook. Make a masala with onion and tomato, simmer rajma. Cook rice. Stir-fry vegetables.'),
+R('Rajma vegetable pulao',raj,'Soak and boil rajma. Fry jeera, onion, tomato and masala. Add vegetables, rajma, rice and water. Cook 2 whistles.'),
+R('Yogurt berry bowl and whey shake',snk,'Top yogurt with blueberries and almonds. Shake whey with water.'),
+R('Berry whey smoothie with almonds',snk,'Blend whey, yogurt, blueberries and water. Serve almonds on the side.'),
+R('Chicken curry and roti',chk,'Cook onion, ginger, garlic, tomato and masala. Add chicken and water, cover 20 min. Serve with rotis.'),
+R('Tawa chicken tikka and roti',chk,'Marinate chicken in spices and lemon 30 min. Cook on tawa until done through. Serve with rotis.'),
+R('Kachumber salad','Cucumber=80;Onion=30;Tomato=50','Chop, add lemon and salt.'),
+R('Sprouts salad','Moong sprouts=80;Cucumber=50;Carrot=30','Steam sprouts 5 min, mix with vegetables and lemon.'),
+R('Paneer cucumber salad','Paneer=40;Cucumber=80;Tomato=40','Cube, add pepper, lemon and salt.'),
+R('Apple','Apple=150','Wash and slice.'),R('Banana','Banana=100','Peel and serve.'),R('Papaya bowl','Papaya=150','Peel and cube.'),R('Guava','Guava=120','Wash and slice.')];
+let S={plan:{},people:3,got:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('menu2')||'{}'))}catch(e){}
-Object.assign(F,S.food||{});
-if(S.recipes)M.splice(0,M.length,...S.recipes);
-const recalc=m=>{[m[2],m[3]]=calc(m[4])};M.forEach(recalc);
-let cat='Breakfast',q='',fl='all',form={n:'',c:'Breakfast',st:'',ing:[]},del='',msg='';
+S.t=S.t||{k:1800,p:141,c:162,f:68};
+Object.assign(F,S.food||{});if(S.recipes)M=S.recipes;
+const old={Snack:'Evening snack',Salad:'Lunch',Fruits:'Mid-morning snack'};
+Object.values(S.plan).forEach(p=>Object.keys(p).forEach(key=>{const v=p[key];if(Array.isArray(v))return;delete p[key];const s=key.slice(1),k=key[0]+(old[s]||s);if(v)(p[k]=p[k]||[]).push(v)}));
 const save=()=>{try{localStorage.setItem('menu2',JSON.stringify(S))}catch(e){}};
+const calc=ing=>{const t={k:0,p:0,c:0,f:0};ing.forEach(([n,q])=>{const x=F[n];if(!x)return;const r=x[2]=='g'||x[2]=='ml'?q/100:q;t.k+=x[0]*r;t.p+=x[1]*r;t.c+=(x[3]||0)*r;t.f+=(x[4]||0)*r});for(const i in t)t[i]=Math.round(t[i]);return t};
+const macro=t=>`${t.k} kcal, protein ${t.p} g, carbs ${t.c} g, fat ${t.f} g`;
+const find=n=>M.find(m=>m[0]===n);
+let w=1,tab=0,q='',mq='',fl='all',form={n:'',st:'',ing:[]},del='',msg='',bk='',note='',sure=false,open={},sheet='',sd=[],arm=false;
 const date=i=>{const d=new Date();d.setDate(d.getDate()-d.getDay()+w*7+i);return d};
 const fmt=d=>d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
 const key=()=>date(0).toLocaleDateString('en-CA');
-const week=()=>{let p=S.plan[key()];if(!p){p=S.plan[key()]={};for(let i=0;i<7;i++)['Breakfast','Lunch','Snack','Dinner'].forEach(s=>{const o=M.filter(m=>m[1]==s);p[i+s]=o[i%o.length][0]})}return p};
-const find=n=>M.find(m=>m[0]===n);
-const btn=(t,on,a)=>`<button aria-pressed="${on}" ${a}>${t}</button>`;
-function gro(){
- const p=week();
-  const G={};Object.values(p).forEach(n=>{const m=find(n);if(m)m[4].forEach(([i,q,u])=>{G[i]=G[i]||[0,u];G[i][0]+=q*S.people})});
-  const got=S.got[key()]||{};
-  return (new Date().getDay()==6?'<p class="hint">It’s Saturday. Time to shop for next week.</p>':'<p class="hint">Plan the week, then shop from this list on Saturday.</p>')+
-  `<label>People eating <input type="number" min="1" max="20" value="${S.people}" id="pp" style="width:5rem"></label><div class="box">`+
-  (Object.keys(G).length?'<ul>'+Object.keys(G).sort().map(i=>`<li><label><input type="checkbox" data-g="${esc(i)}" ${got[i]?'checked':''}>${esc(i)}: ${G[i][0]} ${G[i][1]}</label></li>`).join('')+'</ul><p class="mute">Also check salt, spices, lemon, ginger, garlic, chillies and tamarind at home.</p>':'No meals picked for this week. Choose meals in Plan.')+'</div>';
-}
+function week(){return S.plan[key()]||(S.plan[key()]={})}
+S.pt=S.pt||[1,1,1];S.fav=S.fav||{};S.home=S.home||{};if(S.nw===undefined)S.nw=true;
+const serv=a=>{const t=S.pt[0]+S.pt[1]+S.pt[2];return a=='Whey protein'&&S.nw?t-S.pt[2]:t};
+const items=(i,s)=>(week()[i+s]||[]).filter(find);
+const total=i=>calc(SL.flatMap(s=>items(i,s).flatMap(n=>find(n)[4].map(([a,x,u])=>[a,x*S.pt[0],u]))));
+const btn=(t,a,on)=>`<button ${on===undefined?'':`aria-pressed="${on}"`} ${a}>${t}</button>`;
+const ings=(m,x)=>m[4].map(i=>`${i[0]} ${+(i[1]*x).toFixed(1)} ${i[2]}`).join(', ');
+const HI={'Eggs':'अंडे','White bread':'ब्रेड','Milk':'दूध','Olive oil':'ऑलिव तेल','Ghee':'घी','Rice':'चावल','Atta':'आटा','Rajma':'राजमा','Toor dal':'तूर दाल','Moong dal':'मूंग दाल','Chana dal':'चना दाल','Roasted chana':'भुना चना','Moong sprouts':'अंकुरित मूंग','Oats':'ओट्स','Poha':'पोहा','Mixed frozen vegetables':'मिक्स सब्ज़ी (फ्रोज़न)','Onion':'प्याज़','Tomato':'टमाटर','Cucumber':'खीरा','Carrot':'गाजर','Spinach':'पालक','Bottle gourd (lauki)':'लौकी','Chicken breast':'चिकन ब्रेस्ट','Paneer':'पनीर','Curd':'दही','Greek yogurt, plain nonfat':'ग्रीक योगर्ट (बिना फैट)','Almonds':'बादाम','Peanuts':'मूंगफली','Blueberries':'ब्लूबेरी','Apple':'सेब','Banana':'केला','Papaya':'पपीता','Guava':'अमरूद','Orange':'संतरा','Whey protein':'व्हे प्रोटीन'};
+const UH={g:'ग्राम',ml:'मि.ली.',pcs:'नग',slice:'स्लाइस',scoop:'स्कूप'};
+const SH=['नाश्ता','मिड-मॉर्निंग स्नैक','दोपहर का खाना','शाम का नाश्ता','रात का खाना'];
+const ST={'Egg bhurji with toast':'तेल में प्याज़, टमाटर और मसाले भूनें। फेंटे अंडे डालकर भुर्जी बनाएँ। टोस्ट और दूध के साथ दें।','Masala omelette with toast':'अंडों में प्याज़, टमाटर, मिर्च, नमक मिलाएँ। दोनों तरफ़ सेंकें। टोस्ट और दूध के साथ दें।','Rajma chawal with vegetables':'राजमा रातभर भिगोकर कुकर में पकाएँ। प्याज़-टमाटर का मसाला बनाकर राजमा पकाएँ। चावल बनाएँ, सब्ज़ी भूनें।','Rajma vegetable pulao':'राजमा भिगोकर उबालें। जीरा, प्याज़, टमाटर, मसाले भूनें। सब्ज़ी, राजमा, चावल, पानी डालकर 2 सीटी लगाएँ।','Yogurt berry bowl and whey shake':'योगर्ट पर ब्लूबेरी और बादाम डालें। व्हे को पानी में घोलें।','Berry whey smoothie with almonds':'व्हे, योगर्ट, ब्लूबेरी और पानी मिक्सी में चलाएँ। बादाम साथ दें।','Chicken curry and roti':'प्याज़, अदरक, लहसुन, टमाटर, मसाले भूनें। चिकन और पानी डालकर 20 मिनट ढककर पकाएँ। रोटी के साथ दें।','Tawa chicken tikka and roti':'चिकन को मसाले और नींबू में 30 मिनट रखें। तवे पर पूरा पकने तक सेंकें। रोटी के साथ दें।','Kachumber salad':'बारीक काटकर नींबू और नमक डालें।','Sprouts salad':'स्प्राउट्स 5 मिनट भाप दें, सब्ज़ी और नींबू मिलाएँ।','Paneer cucumber salad':'टुकड़े काटकर काली मिर्च, नींबू, नमक डालें।','Apple':'धोकर काटें।','Banana':'छीलकर दें।','Papaya bowl':'छीलकर टुकड़े करें।','Guava':'धोकर काटें।'};
+function text(days){const l=S.lang||'both';return l=='both'?text1(days,false)+'\n\n----------\n\n'+text1(days,true):text1(days,l=='hi')}
+function text1(days,H){const used=new Set();
+const plan=days.map(i=>'*'+fmt(date(i))+'*\n'+SL.map((s,j)=>{const a=items(i,s);a.forEach(n=>used.add(n));return a.length?(H?SH[j]:s)+': '+a.join(', '):''}).filter(Boolean).join('\n')).join('\n\n');
+const rec=[...used].map(n=>{const m=find(n);return'*'+n+'*\n'+m[4].map(([a,x,u])=>(H&&HI[a]||a)+' '+ +(x*serv(a)).toFixed(1)+' '+(H&&UH[u]||u)).join(', ')+'\n'+(H&&ST[n]||m[5])}).join('\n\n');
+return plan+'\n\n'+(H?'*रेसिपी (हर बार की मात्रा, सबके लिए)*':'*Recipes (quantities for everyone, each time cooked)*')+'\n\n'+rec}
+function gro(){const G={};Object.values(week()).forEach(v=>v.filter(find).forEach(n=>find(n)[4].forEach(([a,x,u])=>{G[a]=G[a]||[0,u];G[a][0]+=x*serv(a)})));const got=S.got[key()]||{},all=Object.keys(G).sort();
+return`<nav>${btn('Copy list','data-gl')}</nav>${[['Swiggy Instamart','https://www.swiggy.com/instamart'],['Zepto','https://www.zepto.com/'],['Blinkit','https://blinkit.com/']].map(([n,u])=>`<p><a class="go" href="${u}" target="_blank" rel="noopener">Open ${n}</a></p>`).join('')}<ul>${all.filter(a=>!S.home[a]).map(a=>`<li><label><input type="checkbox" data-g="${esc(a)}" ${got[a]?'checked':''}>${esc(a)}: ${+G[a][0].toFixed(1)} ${esc(G[a][1])}</label>${btn('Have at home',`data-home="${esc(a)}"`)}</li>`).join('')}</ul><details><summary>Already at home (${Object.keys(S.home).length})</summary>${Object.keys(S.home).map(a=>`<div class="chip">${esc(a)}${btn('Need again',`data-home="${esc(a)}"`)}</div>`).join('')}</details><p class="mute">Check spices, salt, lemon, ginger and garlic.</p>`}
+const BASE=[['Egg bhurji with toast','Masala omelette with toast'],['Apple','Banana','Papaya bowl','Guava'],['Rajma chawal with vegetables','Rajma vegetable pulao'],['Yogurt berry bowl and whey shake','Berry whey smoothie with almonds'],['Chicken curry and roti','Tawa chicken tikka and roti']];
+function autofill(){const C=SL.map((s,j)=>{const c=[...new Set([...BASE[j],...Object.values(S.plan).flatMap(p=>[0,1,2,3,4,5,6].flatMap(i=>p[i+s]||[]))])].filter(find),f=c.filter(n=>S.fav[n]);return f.length?f:c});
+const p=week();for(let i=0;i<7;i++)[0,2,4,3,1].forEach(j=>{const k=i+SL[j];if(items(i,SL[j]).length)return;for(let t=0;t<C[j].length;t++){const n=C[j][(i+t)%C[j].length];if(total(i).k+calc(find(n)[4]).k*S.pt[0]<=S.t.k*1.08){p[k]=[n];break}}})}
+const search=(id,v)=>`<input id="${id}" type="search" placeholder="Search name or ingredient" aria-label="Search" value="${esc(v)}">`;
+const hay=m=>esc((m[0]+' '+m[4].map(x=>x[0]).join(' ')).toLowerCase());
+function day(i){const t=total(i),over=t.k>S.t.k;
+return`<section class="box"><b>${fmt(date(i))}</b><br>${btn('Nutrition summary',`data-chk="${i}" class="${over?'bad':''}"`)}${open[i]?`<div class="mute">Husband ${Math.round(t.k/(S.pt[0]||1)*S.pt[1])} kcal, child ${Math.round(t.k/(S.pt[0]||1)*S.pt[2])} kcal</div>`+[['k','Calories','kcal'],['p','Protein','g'],['c','Carbs','g'],['f','Fat','g']].map(([x,l,u])=>`<div class="${x=='k'&&over?'bad':''}">${l}: ${t[x]} / ${S.t[x]} ${u}${x=='k'&&over?' (over)':''}</div>`).join(''):''}`+
+SL.map(s=>`<div class="slot"><span class="mute">${s}</span>${items(i,s).map(n=>`<div class="chip">${esc(n)}<button aria-label="Remove ${esc(n)}" data-x="${i}" data-s="${s}" data-n="${esc(n)}">×</button></div>`).join('')}<select data-i="${i}" data-s="${s}" aria-label="Add to ${s}"><option value="">+ Add item</option>${M.map(m=>`<option value="${esc(m[0])}">${esc(m[0])} (${calc(m[4]).k})</option>`).join('')}</select></div>`).join('')+
+`<nav>${btn('Day recipes',`data-sheet="${i}"`)}<select data-from="${i}" aria-label="Copy this day’s meals"><option value="">Copy meals to…</option>${[0,1,2,3,4,5,6].filter(j=>j!=i).map(j=>`<option value="${j}">${fmt(date(j))}</option>`).join('')}<option value="all">All 7 days</option></select></nav></section>`}
 function draw(){
- document.querySelector('main').style.maxWidth=tab==0?'1200px':'640px';
- range.textContent=fmt(date(0))+' to '+fmt(date(6));
- weeks.innerHTML=btn('This week',w==0,'data-w="0"')+btn('Next week',w==1,'data-w="1"');
- tabs.innerHTML=['Plan','Groceries','Recipes','Manage'].map((t,i)=>btn(t,tab==i,`data-t="${i}"`)).join('');
- const p=week();let h='';
- if(tab==0){
-  h='<div class="wrap"><div class="cal">'+[0,1,2,3,4,5,6].map(i=>{let k=0,pr=0;const rows=SL.map(sl=>{const m=find(p[i+sl]);if(m){k+=m[2];pr+=m[3]}
-   return `<label class="slot"><span class="mute">${LB(sl)}</span><select data-i="${i}" data-s="${sl}"><option value="">None</option>${M.filter(x=>x[1]==sl).map(x=>`<option value="${esc(x[0])}" ${m===x?'selected':''}>${esc(x[0])} (${x[2]} kcal)</option>`).join('')}</select></label>`}).join('');
-   return `<section class="box"><b>${fmt(date(i))}</b>${rows}<p><b>${k} kcal</b>, ${pr} g protein</p><button data-copy="${i}">Copy to all days</button></section>`}).join('')+'</div><aside><b>Groceries</b>'+gro()+'</aside></div><p class="mute">Totals are per person. Choices save automatically on this device.</p>';
- }else if(tab==1){
-  h=gro();
- }else if(tab==2){
-  h='<nav>'+SL.map(c=>btn(LB(c),cat==c,`data-c="${c}"`)).join('')+'</nav><nav><input id="q" type="search" placeholder="Search name or ingredient" aria-label="Search" value="'+esc(q)+'" style="flex:1"><select id="fl" aria-label="Filter" style="width:auto">'+[['all','All'],['low','Under 200 kcal'],['mid','200 to 400 kcal'],['high','Over 400 kcal'],['pro','20 g+ protein']].map(([v,t])=>`<option value="${v}" ${fl==v?'selected':''}>${t}</option>`).join('')+'</select></nav>'+
-  M.filter(m=>m[1]==cat&&(fl=='all'||fl=='low'&&m[2]<200||fl=='mid'&&m[2]>=200&&m[2]<=400||fl=='high'&&m[2]>400||fl=='pro'&&m[3]>=20)).map(m=>`<details class="box r" data-x="${esc((m[0]+' '+m[4].map(x=>x[0]).join(' ')).toLowerCase())}"><summary>${esc(m[0])} <span class="mute">${m[2]} kcal</span></summary><p class="mute">${m[3]} g protein per serving</p><p>${m[4].map(x=>esc(x[0])+' '+x[1]+' '+x[2]).join(', ')}</p><p>${esc(m[5])}</p></details>`).join('')+'<p id="none" class="mute" hidden>No recipes match.</p>';
- }else{
-  const [k,pr]=calc(form.ing);
-  h=`<div class="box"><b>Add recipe</b><p><input id="rn" placeholder="Recipe name" aria-label="Recipe name" value="${esc(form.n)}"> <select id="rc" aria-label="Category">${SL.map(c=>`<option value="${c}" ${form.c==c?'selected':''}>${LB(c)}</option>`).join('')}</select></p><p><select id="ig" aria-label="Ingredient">${Object.keys(F).sort().map(n=>`<option value="${esc(n)}">${esc(n)} (${F[n][2]})</option>`).join('')}</select></p><nav><input id="iq" type="number" min="0" placeholder="Quantity" aria-label="Quantity" style="width:8rem"><button data-add>Add ingredient</button></nav><ul>${form.ing.map((x,i)=>`<li>${esc(x[0])} ${x[1]} ${x[2]} <button data-rm="${i}">Remove</button></li>`).join('')}</ul><p><b>${k} kcal</b>, ${pr} g protein per serving</p><p><textarea id="rs" rows="3" placeholder="Steps for the cook" aria-label="Steps" style="width:100%;box-sizing:border-box;font:inherit">${esc(form.st)}</textarea></p><button data-save>Save recipe</button> <span role="status">${esc(msg)}</span></div>
-  <details class="box"><summary>Ingredient not in the list?</summary><p class="mute">Enter values per 100 g from the packet.</p><p><input id="fn" placeholder="Name" aria-label="Ingredient name"></p><nav><input id="fk" type="number" min="0" placeholder="kcal" aria-label="kcal per 100 g" style="width:7rem"><input id="fp" type="number" min="0" placeholder="Protein g" aria-label="Protein per 100 g" style="width:7rem"><button data-food>Add to list</button></nav></details>
-  <div class="box"><b>Your recipes</b><nav><input id="mq" type="search" placeholder="Search name or ingredient" aria-label="Search your recipes" value="${esc(mq)}" style="flex:1"><select id="mc" aria-label="Category" style="width:auto"><option value="">All categories</option>${SL.filter(c=>M.some(m=>m[1]==c)).map(c=>`<option value="${c}" ${mc==c?'selected':''}>${LB(c)}</option>`).join('')}</select></nav><ul>${M.map((m,i)=>`<li class="mr" data-c2="${m[1]}" data-x="${esc((m[0]+' '+m[4].map(x=>x[0]).join(' ')).toLowerCase())}">${esc(m[0])} <span class="mute">${LB(m[1])}, ${m[2]} kcal</span> <button data-del="${esc(m[0])}">${del==m[0]?'Tap again to delete':'Delete'}</button></li>`).join('')}</ul><p id="mnone" class="mute" hidden>No recipes match.</p></div>`;
-  h+=`<div class="box"><b>Move to another device</b><p class="mute">Export here, copy the code, send it to yourself, then paste it on the other device and tap Import.</p><textarea id="bk" rows="4" aria-label="Backup code" style="width:100%;box-sizing:border-box">${esc(bk)}</textarea><nav><button data-exp>Export</button><button data-imp>${sure?'Tap again to replace this device’s data':'Import'}</button></nav><span role="status">${esc(note)}</span></div>`;
- }
- view.innerHTML=h;
- if(tab==2)find_();
- if(tab==3)mfind();
-}
-let mq='',mc='',bk='',note='',sure=false;
-function mfind(){if(mc&&!M.some(m=>m[1]==mc)){mc='';document.getElementById('mc').value=''}let n=0;document.querySelectorAll('.mr').forEach(e=>{e.hidden=!(e.dataset.x.includes(mq.toLowerCase())&&(!mc||e.dataset.c2==mc));n+=!e.hidden});mnone.hidden=n>0}
-document.addEventListener('input',e=>{if(e.target.id=='mq'){mq=e.target.value;mfind()}});
-document.addEventListener('change',e=>{if(e.target.id=='mc'){mc=e.target.value;mfind()}});
-function find_(){let n=0;document.querySelectorAll('.r').forEach(e=>{e.hidden=!e.dataset.x.includes(q.toLowerCase());n+=!e.hidden});none.hidden=n>0}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(!(d.w||d.t||d.d||'copy'in d))return;
- if(d.w)w=+d.w;if(d.t)tab=+d.t;if(d.d)day=+d.d;
- if('copy'in d){day=+d.copy;const p=week();SL.forEach(s=>{for(let i=0;i<7;i++)p[i+s]=p[day+s]});save()}
- draw()});
-document.addEventListener('change',e=>{const t=e.target;
- if(!(t.dataset.s||t.dataset.g||t.id=='pp'))return;
- if(t.dataset.s)week()[t.dataset.i+t.dataset.s]=t.value;
- else if(t.dataset.g)(S.got[key()]=S.got[key()]||{})[t.dataset.g]=t.checked;
- else if(t.id=='pp')S.people=Math.max(1,Math.min(20,+t.value||1));
- save();draw()});
-if(new Date().getDay()==6)tab=1;
-const keep=()=>{S.recipes=M;save()};
+document.querySelector('main').style.maxWidth=tab==0?'1200px':'640px';
+range.textContent=fmt(date(0))+' to '+fmt(date(6));
+weeks.innerHTML=btn('This week','data-w="0"',w==0)+btn('Next week','data-w="1"',w==1);
+tabs.innerHTML=['Plan','Groceries','Recipes','Targets','Manage'].map((t,i)=>btn(t,`data-t="${i}"`,tab==i)).join('');
+let h='';
+if(tab==0)h=(sheet?`<div class="box"><b>Meal plan with recipes</b><textarea id="sh" rows="14" readonly>${esc(sheet)}</textarea><nav><a class="go" href="https://wa.me/?text=${encodeURIComponent(sheet)}" target="_blank" rel="noopener">Send on WhatsApp</a>${btn('Copy','data-cp')}${btn('Close','data-close')}</nav></div>`:'')+`<nav>${btn(arm?'Tap again to replace this week':'Repeat last week','data-last')}${btn('Auto-fill empty meals','data-auto')}</nav><p class="mute" role="status">${esc(note)}</p><nav><select id="lg" aria-label="Recipe language"><option value="both">English + हिन्दी</option><option value="en" ${S.lang=='en'?'selected':''}>English</option><option value="hi" ${S.lang=='hi'?'selected':''}>हिन्दी</option></select><select id="sf" aria-label="Days for recipes"><option value="all">All 7 days</option>${[0,1,2,3,4,5,6].map(j=>`<option value="${j}">${fmt(date(j))}</option>`).join('')}</select>${btn('Show recipes','data-mk')}</nav><div class="wrap"><div class="cal">${[0,1,2,3,4,5,6].map(day).join('')}</div><aside><b>Groceries</b>${gro()}</aside></div>`;
+else if(tab==1)h='<div class="box">'+gro()+'</div>';
+else if(tab==2)h=search('q',q)+`<select id="fl" aria-label="Filter">${[['all','All'],['low','Under 200 kcal'],['mid','200 to 400 kcal'],['high','Over 400 kcal'],['pro','20 g+ protein']].map(([v,t])=>`<option value="${v}" ${fl==v?'selected':''}>${t}</option>`).join('')}</select>`+M.map(m=>[m,calc(m[4])]).filter(([m,t])=>fl=='all'||fl=='low'&&t.k<200||fl=='mid'&&t.k>=200&&t.k<=400||fl=='high'&&t.k>400||fl=='pro'&&t.p>=20).map(([m,t])=>`<details class="box r" data-h="${hay(m)}"><summary>${esc(m[0])} <span class="mute">${t.k} kcal</span></summary><p class="mute">${macro(t)}</p>${btn(S.fav[m[0]]?'★ Favourite':'☆ Add to favourites',`data-fav="${esc(m[0])}"`)}<p>${esc(ings(m,1))}</p><p>${esc(m[5])}</p></details>`).join('');
+else if(tab==3)h=`<div class="box"><b>Daily targets per person</b>${[['k','Calories (kcal)'],['p','Protein (g)'],['c','Carbs (g)'],['f','Fat (g)']].map(([x,l])=>`<p><label>${l} <input type="number" min="0" data-tg="${x}" value="${S.t[x]}" style="width:7rem"></label></p>`).join('')}<p class="mute">Saves automatically.</p></div><div class="box"><b>Portions</b>${['Me','Husband','Child'].map((n,i)=>`<p><label>${n} <input type="number" min="0" step="0.25" data-pt="${i}" value="${S.pt[i]}" style="width:6rem"></label></p>`).join('')}<label><input type="checkbox" id="nw" ${S.nw?'checked':''}> Leave whey out of the child’s share</label><p class="mute">1 is one full recipe serving.</p></div>`;
+else h=`<div class="box"><b>Add recipe</b><p><input id="rn" placeholder="Recipe name" aria-label="Recipe name" value="${esc(form.n)}"></p><p><select id="ig" aria-label="Ingredient">${Object.keys(F).sort().map(n=>`<option value="${esc(n)}">${esc(n)} (${F[n][2]})</option>`).join('')}</select></p><nav><input id="iq" type="number" min="0" placeholder="Quantity" aria-label="Quantity" style="width:8rem">${btn('Add ingredient','data-add')}</nav><ul>${form.ing.map((x,i)=>`<li>${esc(x[0])} ${x[1]} ${x[2]} ${btn('Remove',`data-rm="${i}"`)}</li>`).join('')}</ul><p><b>${macro(calc(form.ing))}</b></p><textarea id="rs" rows="3" placeholder="Steps for the cook" aria-label="Steps">${esc(form.st)}</textarea>${btn('Save recipe','data-save')} <span role="status">${esc(msg)}</span></div>
+<details class="box"><summary>Ingredient not in the list?</summary><p class="mute">Values per 100 g from the packet.</p><input id="fn" placeholder="Name" aria-label="Name">${['kcal','Protein','Carbs','Fat'].map((l,i)=>`<input id="f${i}" type="number" min="0" placeholder="${l}" aria-label="${l}" style="width:6rem">`).join('')}${btn('Add to list','data-food')}</details>
+<div class="box"><b>Your recipes</b>${search('mq',mq)}<ul>${M.map(m=>`<li class="r" data-h="${hay(m)}">${esc(m[0])} ${btn(del==m[0]?'Tap again to delete':'Delete',`data-del="${esc(m[0])}"`)}</li>`).join('')}</ul></div>
+<div class="box"><b>Move to another device</b><textarea id="bk" rows="4" aria-label="Backup code">${esc(bk)}</textarea><nav>${btn('Export','data-exp')}${btn(sure?'Tap again to replace this device’s data':'Import','data-imp')}</nav><span role="status">${esc(note)}</span></div>`;
+view.innerHTML=h;filter()}
+function filter(){const v=(tab==2?q:mq).toLowerCase();document.querySelectorAll('.r').forEach(e=>e.style.display=e.dataset.h.includes(v)?'':'none')}
 const val=id=>document.getElementById(id).value.trim();
-document.addEventListener('input',e=>{const t=e.target;if(t.id=='q'){q=t.value;find_()}if(t.id=='rn')form.n=t.value;if(t.id=='rs')form.st=t.value});
-document.addEventListener('change',e=>{const t=e.target;if(t.id=='fl'){fl=t.value;draw()}if(t.id=='rc')form.c=t.value});
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='q'){q=t.value;filter()}if(t.id=='mq'){mq=t.value;filter()}if(t.id=='rn')form.n=t.value;if(t.id=='rs')form.st=t.value;if(t.dataset.tg){S.t[t.dataset.tg]=+t.value;save()}if(t.dataset.pt){S.pt[t.dataset.pt]=Math.max(0,+t.value||0);save()}});
 let pick='';
-document.addEventListener('change',e=>{if(e.target.id=='ig')pick=e.target.value});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.c)cat=d.c;
- if('add'in d){const sel=document.getElementById('ig'),n=pick&&F[pick]?pick:sel.value,x=+val('iq');if(x>0){form.ing.push([n,x,F[n][2]]);msg=''}else msg='Enter a quantity.'}
- if('exp'in d){bk=JSON.stringify({...S,recipes:M});sure=false;note='Select all of the code and copy it.';navigator.clipboard?.writeText(bk).then(()=>{note='Copied.';draw()}).catch(()=>{})}
- if('imp'in d){bk=val('bk');try{const n=JSON.parse(bk);if(!n.plan||!Array.isArray(n.recipes)||!n.recipes.every(m=>typeof m[0]=='string'&&SL.includes(m[1])&&Array.isArray(m[4])))throw 0;if(sure){localStorage.setItem('menu2',JSON.stringify(n));location.reload();return}sure=true;note=''}catch(e){sure=false;note='Could not import. Paste the whole code.'}}
- if(d.rm)form.ing.splice(+d.rm,1);
- if('food'in d){const n=val('fn'),k=val('fk'),p=val('fp');if(n&&k!==''&&p!==''&&!F[n]){F[n]=[+k,+p,'g'];(S.food=S.food||{})[n]=F[n];pick=n;msg=n+' added.';save()}else msg='Fill all three, with a new name.'}
- if('save'in d){const n=form.n.trim();if(!n||!form.ing.length)msg='Add a name and at least one ingredient.';else if(find(n))msg='That name already exists.';else{const m=[n,form.c,0,0,form.ing,form.st.trim()];recalc(m);M.push(m);keep();form={n:'',c:form.c,st:'',ing:[]};msg='Saved.'}}
- if(d.del){if(del==d.del){M.splice(M.findIndex(m=>m[0]==del),1);del='';keep()}else del=d.del}
- draw();
- if(pick){const sel=document.getElementById('ig');if(sel)sel.value=pick}
-});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(t.id=='ig'){pick=t.value;return}
+if(d.i){const k=d.i+d.s,p=week();if(!(p[k]=p[k]||[]).includes(t.value))p[k].push(t.value)}
+else if(d.g)(S.got[key()]=S.got[key()]||{})[d.g]=t.checked;
+else if(t.id=='pp')S.people=Math.max(1,Math.min(20,+t.value||1));
+else if(t.id=='fl')fl=t.value;else if(t.id=='nw')S.nw=t.checked;else if(t.id=='lg'){S.lang=t.value;if(sheet)sheet=text(sd)}else if(d.from){const p=week();(t.value=='all'?[0,1,2,3,4,5,6]:[+t.value]).forEach(i=>SL.forEach(s=>{p[i+s]=[...(p[d.from+s]||[])]}))}else return;
+save();draw()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,has=x=>x in d;
+if(has('w')){w=+d.w;sheet='';open={}}
+if(has('t'))tab=+d.t;
+if(has('chk'))open[d.chk]=!open[d.chk];
+if(has('x')){const k=d.x+d.s;week()[k]=week()[k].filter(n=>n!==d.n)}
+if(has('sheet')||has('mk')){const v=has('mk')?val('sf'):d.sheet;sd=v=='all'?[0,1,2,3,4,5,6]:[+v];sheet=text(sd);scrollTo(0,0)}
+if(has('close'))sheet='';
+if(has('gl')){const l=[...b.closest('aside,.box').querySelectorAll('li')].filter(x=>!x.querySelector('input').checked).map(x=>x.querySelector('label').textContent.trim()).join('\n');navigator.clipboard?.writeText(l).then(()=>b.textContent='Copied').catch(()=>b.textContent='Copy blocked');return}
+if(!has('last'))arm=false;note=has('exp')||has('imp')?note:'';
+if(has('last')){const a=S.plan[date(-7).toLocaleDateString('en-CA')];if(!a||!Object.values(a).some(v=>v.length))note='Last week has no meals.';else if(!arm)arm=true;else{S.plan[key()]=JSON.parse(JSON.stringify(a));arm=false}}
+if(has('auto')){autofill();note='Empty meals filled.'}
+if(has('fav'))S.fav[d.fav]=!S.fav[d.fav];
+if(has('home')){if(S.home[d.home])delete S.home[d.home];else S.home[d.home]=1}
+if(has('cp')){sh.select();navigator.clipboard?.writeText(sheet).then(()=>b.textContent='Copied').catch(()=>{});return}
+if(has('add')){const n=pick&&F[pick]?pick:val('ig'),x=+val('iq');if(x>0){form.ing.push([n,x,F[n][2]]);msg=''}else msg='Enter a quantity.'}
+if(has('rm'))form.ing.splice(+d.rm,1);
+if(has('food')){const n=val('fn'),v=[0,1,2,3].map(i=>val('f'+i));if(n&&!F[n]&&v.every(x=>x!=='')){F[n]=[+v[0],+v[1],'g',+v[2],+v[3]];(S.food=S.food||{})[n]=F[n];pick=n;msg=n+' added.'}else msg='Fill all five, with a new name.'}
+if(has('save')){const n=form.n.trim();if(!n||!form.ing.length)msg='Add a name and an ingredient.';else if(find(n))msg='That name already exists.';else{M.push([n,'',0,0,form.ing,form.st.trim()]);S.recipes=M;form={n:'',st:'',ing:[]};msg='Saved.'}}
+if(has('del')){if(del==d.del){M=M.filter(m=>m[0]!==del);S.recipes=M;del=''}else del=d.del}
+if(has('exp')){bk=JSON.stringify({...S,recipes:M});sure=false;note='Copy the whole code.'}
+if(has('imp')){bk=val('bk');try{const n=JSON.parse(bk);if(!n.plan||!n.recipes.every(m=>typeof m[0]=='string'&&Array.isArray(m[4])))throw 0;if(sure){localStorage.setItem('menu2',JSON.stringify(n));location.reload();return}sure=true;note=''}catch(x){sure=false;note='Paste the whole code.'}}
+save();draw();
+if(pick&&document.getElementById('ig'))ig.value=pick});
 draw();
 </script></body></html>
